@@ -100,7 +100,7 @@ pub fn report() -> Bool {
       // Only show the line on `from`.
       line.length() + 1 - col
     } else {
-      @math.maximum(toinfo.col - col, 1)
+      @cmp.maximum(toinfo.col - col, 1)
     }
     println("  \{line}")
     println("  \{space}\{String::make(sign, '^')}")

@@ -1493,7 +1493,7 @@ pub fn Parser::stmt(self : Parser) -> AST {
         let init = self.exprs()
         self.semicolon()
         return AST::new(
-          TupleDecl(names, init, ty.or(Unknown)),
+          TupleDecl(names, init, ty.unwrap_or(Unknown)),
           from,
           self.loc(),
         )
@@ -1511,7 +1511,7 @@ pub fn Parser::stmt(self : Parser) -> AST {
         let init = self.exprs()
         self.semicolon()
         return AST::new(
-          StructLet(pattern, init, ty.or(Unknown)),
+          StructLet(pattern, init, ty.unwrap_or(Unknown)),
           from,
           self.loc(),
         )
@@ -1529,7 +1529,7 @@ pub fn Parser::stmt(self : Parser) -> AST {
         let init = self.exprs()
         self.semicolon()
         return AST::new(
-          EnumLet(pattern, init, ty.or(Unknown)),
+          EnumLet(pattern, init, ty.unwrap_or(Unknown)),
           from,
           self.loc(),
         )
@@ -1544,7 +1544,7 @@ pub fn Parser::stmt(self : Parser) -> AST {
       let init = self.exprs()
       self.semicolon()
       return AST::new(
-        VarDecl({ name, mutable, init, ty: ty.or(Unknown) }),
+        VarDecl({ name, mutable, init, ty: ty.unwrap_or(Unknown) }),
         from,
         self.loc(),
       )
@@ -1902,7 +1902,7 @@ pub fn Parser::globaldecl(self : Parser, vis : Visible, ext : String?) -> AST {
     ext,
     init,
     name: unqualified(name),
-    ty: ty.or(Unknown),
+    ty: ty.unwrap_or(Unknown),
   }
   let ast = AST::new(GlobalDecl(detail), from, self.loc())
   ast.attr = self.attr
@@ -1927,7 +1927,7 @@ pub fn Parser::constdecl(self : Parser, vis : Visible, ext : String?) -> AST {
     init,
     ext,
     vis,
-    ty: ty.or(Unknown),
+    ty: ty.unwrap_or(Unknown),
   }
   let ast = AST::new(GlobalDecl(detail), from, self.loc())
   ast.attr = self.attr

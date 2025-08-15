@@ -23,15 +23,15 @@ fn[K : Eq + Hash, V] Map::contains(Self[K, V], K) -> Bool
 fn[K : Eq + Hash, V] Map::from_array(Array[(K, V)]) -> Self[K, V]
 fn[K : Eq + Hash, V] Map::get(Self[K, V], K) -> V?
 fn[K, V] Map::inner(Self[K, V]) -> @builtin.Map[K, V]
-fn[K : Eq + Hash, V] Map::iter(Self[K, V]) -> Iter[(K, V)]
-fn[K : Eq + Hash, V] Map::keys(Self[K, V]) -> Array[K]
+fn[K, V] Map::iter(Self[K, V]) -> Iter[(K, V)]
+fn[K, V] Map::keys(Self[K, V]) -> Array[K]
 fn[K : Eq + Hash, V] Map::new() -> Self[K, V]
 fn[K : Eq + Hash, V] Map::op_get(Self[K, V], K) -> V
 fn[K : Eq + Hash, V] Map::op_set(Self[K, V], K, V) -> Unit
 fn[K : Eq + Hash, V] Map::remove(Self[K, V], K) -> Unit
-fn[K : Eq + Hash, V] Map::size(Self[K, V]) -> Int
-fn[K : Eq + Hash, V] Map::to_array(Self[K, V]) -> Array[(K, V)]
-fn[K : Eq + Hash, V] Map::values(Self[K, V]) -> Array[V]
+fn[K, V] Map::size(Self[K, V]) -> Int
+fn[K, V] Map::to_array(Self[K, V]) -> Array[(K, V)]
+fn[K, V] Map::values(Self[K, V]) -> Array[V]
 
 // Type aliases
 
