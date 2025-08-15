@@ -1,0 +1,550 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "AdUhTkJm/moonc/parse"
+
+import(
+  "AdUhTkJm/moonc/diag"
+  "AdUhTkJm/moonc/utils"
+  "moonbitlang/core/bigint"
+)
+
+// Values
+fn parse_double(Array[Char], @diag.Loc) -> Double
+
+fn parse_float(Array[Char], @diag.Loc) -> Float
+
+fn parse_int(Array[Char], Int, @diag.Loc) -> Int
+
+// Errors
+
+// Types and methods
+pub(all) struct AST {
+  kind : ASTType
+  from : @diag.Loc
+  to : @diag.Loc
+  mut attr : Array[Attribute]
+  mut ty : Type
+}
+fn AST::leaf() -> Self
+fn AST::map(Self, (Self) -> Self) -> Self
+fn AST::new(ASTType, @diag.Loc, @diag.Loc) -> Self
+fn AST::remove_leaf(Self) -> Self
+fn AST::tidy(Self) -> Self
+fn AST::visit(Self, (Self) -> Unit) -> Unit
+fn AST::weaken(Self) -> Self
+impl Show for AST
+
+pub(all) enum ASTType {
+  FnDecl(FnDetail)
+  ImplDecl(ImplDetail)
+  StructDecl(StructDetail)
+  TraitDecl(TraitDetail)
+  StructInit(@utils.Map[String, AST])
+  StructModif(AST, @utils.Map[String, AST])
+  StructLet(Pattern, AST, Type)
+  EnumLet(Pattern, AST, Type)
+  ParamDecl(String)
+  VarDecl(LocalDetail)
+  TupleDecl(Array[String], AST, Type)
+  TupleMake(Array[AST])
+  GlobalDecl(GlobalDetail)
+  EnumDecl(EnumDetail)
+  AbstractDecl(AbstractDetail)
+  EnumConstr(Name, Array[AST])
+  If(AST, AST, AST?)
+  Binary(BinaryKind, AST, AST)
+  BinaryInplace(BinaryKind, AST, AST)
+  Unary(UnaryKind, AST)
+  Block(Array[AST])
+  VarRef(Name)
+  FieldRef(AST, String)
+  Return(AST?)
+  Int(@bigint.BigInt, IntTy)
+  Call(AST, Array[AST], @utils.Map[String, AST])
+  ChainCall(AST, String, Array[AST], @utils.Map[String, AST])
+  Double(Double)
+  Float(Float)
+  Str(String)
+  Fstr(Array[AST])
+  Bool(Bool)
+  Arr(Array[AST])
+  Continue(Array[AST])
+  Char(Char)
+  Break(AST?)
+  While(AST, AST, AST?)
+  For(Array[(String, AST)], AST, Array[(String, AST)], AST, AST?)
+  ForIn(Array[String], AST, AST, AST?)
+  Match(AST, Array[(Pattern, AST)])
+  IncRange(AST, AST)
+  ExcRange(AST, AST)
+  ArrAccess(AST, AST)
+  Is(AST, Pattern)
+  TupleAccess(AST, Int)
+  Typealias(Visible, Type, Type)
+  Fnalias(Visible, Name, Name)
+  View(AST, AST, AST)
+  Guard(AST, AST?)
+  Test(String?, AST)
+  FFIBody(String)
+  Byte(Byte)
+  ByteStr(Bytes)
+  Unit
+  Leaf
+}
+impl Show for ASTType
+
+pub(all) struct AbstractDetail {
+  vis : Visible
+  tyvars : Array[Typevar]
+  name : Name
+  error : Bool
+  ext : String?
+}
+
+pub(all) struct Attribute {
+  name : String
+  args : Array[String]
+  kwargs : @utils.Map[String, String]
+}
+
+pub(all) enum BinaryKind {
+  Add
+  Sub
+  Mul
+  Div
+  Mod
+  Lt
+  Le
+  Eq
+  Ne
+  Assign
+  And
+  Or
+  Bitand
+  Bitor
+  Xor
+  Lsh
+  Rsh
+}
+impl Eq for BinaryKind
+impl Hash for BinaryKind
+impl Show for BinaryKind
+
+pub(all) struct EnumDetail {
+  entries : @utils.Map[String, EnumEntry]
+  vis : Visible
+  deriving : Array[Name]
+  tyvars : Array[Typevar]
+  name : Name
+  error : Bool
+  ext : String?
+}
+
+pub struct EnumEntry {
+  tys : Array[Type]
+  named : @utils.Map[String, Type]
+}
+
+pub(all) struct FnDetail {
+  vis : Visible
+  name : Name
+  params : Array[String]
+  tyvars : Array[Typevar]
+  kwargs : Array[Kwarg]
+  body : AST
+  mut ty : Type
+  ext : String?
+}
+
+pub(all) struct GlobalDetail {
+  vis : Visible
+  name : Name
+  init : AST
+  ty : Type
+  ext : String?
+}
+
+pub(all) struct ImplDetail {
+  vis : Visible
+  ntrait : Name
+  nstruct : Type
+  nfunc : String
+  params : Array[String]
+  tyvars : Array[Typevar]
+  body : AST
+  ty : Type
+  ext : String?
+}
+
+pub(all) struct IntTy {
+  len : Int
+  signed : Bool
+}
+impl Eq for IntTy
+
+pub struct Kwarg {
+  name : String
+  ty : Type
+  default : AST?
+}
+impl Show for Kwarg
+
+pub struct Lexer {
+  mut loc : Int
+  data : Array[Char]
+  filename : String
+}
+fn Lexer::has_next(Self) -> Bool
+fn Lexer::lex(Self) -> Array[Token]
+fn Lexer::new(String, String) -> Self
+fn Lexer::next(Self) -> Token
+fn Lexer::read_str(Self) -> String
+
+pub(all) struct LocalDetail {
+  name : String
+  init : AST
+  mutable : Bool
+  ty : Type
+}
+
+pub(all) struct Name {
+  pack : String?
+  ns : String?
+  name : String
+}
+fn Name::pack(Self, String) -> Self
+fn Name::qualified(String?, String, String) -> Self
+fn Name::standalone(Self) -> Bool
+fn Name::unpack(Self) -> Self
+fn Name::unqualified(String?, String) -> Self
+impl Eq for Name
+impl Hash for Name
+impl Show for Name
+
+pub struct PackDetail {
+  fullname : String
+  referred : String
+  _fns : Array[FnDetail]
+  _structs : Array[StructDetail]
+  _enums : Array[EnumDetail]
+  _impls : Array[ImplDetail]
+  _traits : Array[TraitDetail]
+  _abstracts : Array[AbstractDetail]
+}
+
+pub struct Parser {
+  mut place : Int
+  data : Array[Token]
+  filename : String
+  attr : Array[Attribute]
+}
+fn Parser::add(Self) -> AST
+fn Parser::advance(Self) -> Unit
+fn Parser::aliasfn(Self, Visible) -> AST
+fn Parser::aliasty(Self, Visible) -> AST
+fn Parser::attribute(Self, String) -> Unit
+fn Parser::basetype(Self) -> Type
+fn Parser::binary_type(Self) -> Type
+fn Parser::bitand(Self) -> AST
+fn Parser::bitor(Self) -> AST
+fn Parser::block(Self) -> AST
+fn Parser::cast(Self) -> AST
+fn Parser::check(Self, TokenType) -> Bool
+fn Parser::checks(Self, TokenType) -> Bool
+fn Parser::cmp(Self) -> AST
+fn Parser::composite_pattern(Self) -> Pattern
+fn Parser::constdecl(Self, Visible, String?) -> AST
+fn Parser::consume(Self) -> Token
+fn Parser::consumes(Self) -> Token
+fn Parser::deriving(Self) -> Array[Name]
+fn Parser::enumdecl(Self, Visible, String?) -> AST
+fn Parser::eof(Self) -> Bool
+fn Parser::eof_loc(Self) -> @diag.Loc
+fn Parser::eq(Self) -> AST
+fn Parser::expect(Self, TokenType) -> Unit
+fn Parser::expect_ident(Self) -> String
+fn Parser::expect_idents(Self) -> String
+fn Parser::expect_typename(Self) -> String
+fn Parser::expects(Self, TokenType) -> Unit
+fn Parser::expr(Self) -> AST
+fn Parser::exprs(Self) -> AST
+fn Parser::fndecl(Self, Visible, String?) -> AST
+fn Parser::forexpr(Self) -> AST
+fn Parser::fstr(Self, String) -> AST
+fn Parser::functional_type(Self) -> Type
+fn Parser::globaldecl(Self, Visible, String?) -> AST
+fn Parser::ifexpr(Self) -> AST
+fn Parser::ignore_until(Self, Array[TokenType]) -> Unit
+fn Parser::impldecl(Self, Visible, String?) -> AST
+fn Parser::ismatch(Self) -> AST
+fn Parser::last(Self) -> Token
+fn Parser::load_mbti(String, Array[Token]) -> PackDetail
+fn Parser::loc(Self) -> @diag.Loc
+fn Parser::logand(Self) -> AST
+fn Parser::logor(Self) -> AST
+fn Parser::loopexpr(Self) -> AST
+fn Parser::matchexpr(Self) -> AST
+fn Parser::mbti_fn(Self, Visible) -> FnDetail
+fn Parser::mbti_impl(Self, Visible) -> ImplDetail
+fn Parser::mbti_toplevel(Self) -> PackDetail
+fn Parser::mul(Self) -> AST
+fn Parser::new(String, Array[Token]) -> Self
+fn Parser::or_pattern(Self) -> Pattern
+fn Parser::parse(Self) -> AST
+fn Parser::pattern(Self) -> Pattern
+fn Parser::peek(Self) -> Token
+fn Parser::peeks(Self) -> Token
+fn Parser::pipe(Self) -> AST
+fn Parser::postfix(Self) -> AST
+fn Parser::postfix_type(Self) -> Type
+fn Parser::prefix(Self) -> AST
+fn Parser::prefix_type(Self) -> Type
+fn Parser::primary(Self) -> AST
+fn Parser::qualified_name(Self) -> Name
+fn Parser::qualified_typename(Self) -> Name
+fn Parser::range(Self) -> AST
+fn Parser::range_pattern(Self) -> Pattern
+fn Parser::retrace(Self) -> Unit
+fn Parser::semicolon(Self) -> Unit
+fn Parser::shift(Self) -> AST
+fn Parser::stmt(Self) -> AST
+fn Parser::strip(Self) -> Unit
+fn Parser::structdecl(Self, Visible, String?) -> AST
+fn Parser::testdecl(Self) -> AST
+fn Parser::toplevel(Self, Visible, String?) -> AST
+fn Parser::toplevel_block(Self) -> AST
+fn Parser::trait_fn(Self) -> FnDetail
+fn Parser::traitdecl(Self, Visible) -> AST
+fn Parser::tryres(Self) -> AST
+fn Parser::tydecl(Self, Visible, String?, Bool) -> AST
+fn Parser::typename(Self) -> Type
+fn Parser::typenames(Self) -> Type
+fn Parser::tyvar(Self) -> Typevar
+fn Parser::tyvars(Self) -> Array[Typevar]
+fn Parser::vis(Self) -> Visible
+fn Parser::whileexpr(Self) -> AST
+fn Parser::xor(Self) -> AST
+
+pub(all) enum Pattern {
+  IncRange(Pattern, Pattern)
+  ExcRange(Pattern, Pattern)
+  Char(Char)
+  Int(@bigint.BigInt, IntTy)
+  Str(String)
+  Enum(Name, Array[Pattern])
+  Or(Array[Pattern])
+  Tuple(Array[Pattern])
+  Struct(@utils.Map[String, Pattern], Bool)
+  Ident(String)
+  Array(Array[Pattern])
+  Expand(String)
+  Unknown
+}
+impl Show for Pattern
+
+pub(all) struct StructDetail {
+  entries : @utils.Map[String, StructEntry]
+  vis : Visible
+  deriving : Array[Name]
+  tyvars : Array[Typevar]
+  name : Name
+  ext : String?
+}
+
+pub struct StructEntry {
+  name : String
+  ty : Type
+  vis : Visible
+  mutable : Bool
+}
+impl Show for StructEntry
+
+pub struct Token {
+  ty : TokenType
+  loc : @diag.Loc
+  len : Int
+}
+fn Token::is_any(Self, Array[TokenType]) -> Bool
+fn Token::isa(Self, TokenType) -> Bool
+fn Token::new(TokenType, @diag.Loc, Int) -> Self
+impl Show for Token
+
+pub(all) enum TokenType {
+  Ident(String)
+  Typename(String)
+  Int(@bigint.BigInt, IntTy)
+  Double(Double, String)
+  Float(Float)
+  Str(String)
+  RawStr(String)
+  Char(Char)
+  Packname(String)
+  Attribute(String)
+  Byte(Byte)
+  ByteStr(Bytes)
+  Let
+  Fn
+  Return
+  If
+  Else
+  Struct
+  Pub
+  Pubopen
+  Puball
+  Priv
+  While
+  For
+  Mut
+  Enum
+  Trait
+  Impl
+  With
+  Match
+  Extern
+  Type
+  Break
+  Continue
+  True
+  False
+  In
+  Try
+  Derive
+  Is
+  Typealias
+  Fnalias
+  As
+  Guard
+  Raise
+  Test
+  Const
+  Suberror
+  Loop
+  Package
+  LBrace
+  RBrace
+  Semicolon
+  LBracket
+  RBracket
+  LPar
+  RPar
+  Plus
+  Minus
+  Star
+  Slash
+  Percent
+  PlusEq
+  MinusEq
+  StarEq
+  SlashEq
+  PercentEq
+  Ques
+  Bang
+  Comma
+  Colon
+  ColonColon
+  Assign
+  Eq
+  Lt
+  Le
+  Gt
+  Ge
+  Ne
+  Arrow
+  Arrrow
+  Dot
+  IncRange
+  ExcRange
+  Bitand
+  Bitor
+  Xor
+  Logand
+  Logor
+  AndEq
+  OrEq
+  XorEq
+  Expand
+  Pipe
+  Hash
+  Tilde
+  Lsh
+  Rsh
+  EOF
+  Unknown
+  Newline
+}
+impl Eq for TokenType
+impl Show for TokenType
+
+pub(all) struct TraitDetail {
+  vis : Visible
+  name : Name
+  funcs : Array[FnDetail]
+  tyvars : Array[Typevar]
+  extends : Array[Name]
+}
+
+pub(all) enum Type {
+  Named(Name, Array[Type])
+  Struct(Name, Array[Type])
+  Enum(Name, Array[Type])
+  Abstract(Name, Array[Type])
+  FixedArray(Type)
+  Function(Array[Type], Type)
+  Tuple(Array[Type])
+  Typevar(Typevar)
+  Int
+  Float
+  Unit
+  Double
+  String
+  Bool
+  Char
+  Option(Type)
+  Unknown
+  Long
+  Weak(Ref[Type])
+  MayError(Type)
+  HasError(Type, Type)
+  VirtualBase(Type)
+  Error
+}
+fn Type::deweak(Self) -> Self
+fn Type::map(Self, (Self) -> Self) -> Self
+fn Type::name(Self) -> Name?
+fn Type::resolve_self(Self, String?) -> Self
+fn Type::variate(Self, Array[Typevar]) -> Self
+fn Type::verbose(Self) -> String
+fn Type::weak() -> Self
+fn Type::weaken(Self) -> Self
+impl Show for Type
+
+pub(all) struct Typevar {
+  name : String
+  extend : Array[Name]
+}
+impl Show for Typevar
+
+pub(all) enum UnaryKind {
+  Not
+  Minus
+  Try
+  Expand
+  Raise
+}
+impl Eq for UnaryKind
+impl Hash for UnaryKind
+impl Show for UnaryKind
+
+pub(all) enum Visible {
+  Priv
+  Pub
+  Pubopen
+  Puball
+}
+impl Eq for Visible
+impl Hash for Visible
+impl Show for Visible
+
+// Type aliases
+
+// Traits
+

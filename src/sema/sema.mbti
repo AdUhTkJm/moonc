@@ -1,0 +1,84 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "AdUhTkJm/moonc/sema"
+
+import(
+  "AdUhTkJm/moonc/diag"
+  "AdUhTkJm/moonc/parse"
+  "AdUhTkJm/moonc/utils"
+)
+
+// Values
+
+// Errors
+
+// Types and methods
+pub(all) struct Env {
+  _locals : @utils.Map[String, LocalDetail]
+  _structs : @utils.Map[@parse.Name, @parse.StructDetail]
+  _enums : @utils.Map[@parse.Name, @parse.EnumDetail]
+  _globals : @utils.Map[@parse.Name, GlobalDecl]
+  _fns : @utils.Map[@parse.Name, FnDetail]
+  _traits : @utils.Map[@parse.Name, @parse.TraitDetail]
+  _abstracts : @utils.Map[@parse.Name, @parse.AbstractDetail]
+  exposed : @utils.Map[@parse.Name, @parse.Name]
+  exposed_fns : @utils.Map[@parse.Name, @parse.Name]
+  mut tyvars : @utils.Map[String, @parse.Type]
+  tyvar_traits : @utils.Map[String, Array[@parse.Name]]
+  curr_fn : @parse.Name?
+  curr_for : @parse.AST?
+  mut ast : @parse.AST
+}
+fn Env::add_local(Self, String, @parse.Type) -> Unit
+fn Env::bind(Self, @parse.AST) -> Unit
+fn Env::check(Self) -> @parse.AST
+fn Env::clone(Self) -> Self
+fn Env::empty() -> Self
+fn Env::field_type(Self, @parse.Name, String) -> @parse.Type?
+fn Env::get_local(Self, String) -> @parse.Type
+fn Env::get_local_opt(Self, String) -> @parse.Type?
+fn Env::infer(Self, @parse.AST) -> @parse.Type
+fn Env::load(Self, @parse.PackDetail) -> Unit
+fn Env::lookup_type(Self, @parse.Name, Array[@parse.Type]) -> @parse.Type
+fn Env::method_ty(Self, @parse.Name, String) -> @parse.Type?
+fn Env::new(@parse.AST) -> Self
+fn Env::new_local(Self, @parse.AST) -> Unit
+fn Env::pattern_match(Self, @parse.Type, @parse.Pattern, @diag.Loc, @diag.Loc) -> Unit
+fn Env::resolve(Self, @parse.Name) -> @parse.Name
+fn Env::resolve_fn(Self, @parse.Name) -> @parse.Name
+fn Env::unify(Self, @parse.Type, @parse.Type, @diag.Loc, @diag.Loc) -> Unit
+
+pub struct FnDetail {
+  name : @parse.Name
+  params : Array[String]
+  kwargs : Array[@parse.Kwarg]
+  tyvars : Array[@parse.Typevar]
+  vis : @parse.Visible
+  ty : @parse.Type
+}
+impl Show for FnDetail
+
+pub struct GlobalDecl {
+  name : @parse.Name
+  ty : @parse.Type
+  vis : @parse.Visible
+}
+impl Show for GlobalDecl
+
+pub struct LocalDetail {
+  name : String
+  mutable : Bool
+  ty : @parse.Type
+}
+impl Show for LocalDetail
+
+// Type aliases
+pub typealias @parse.Name as Name
+
+pub typealias @parse.PackDetail as PackDetail
+
+pub typealias @parse.Type as Type
+
+pub typealias @parse.Typevar as Typevar
+
+// Traits
+

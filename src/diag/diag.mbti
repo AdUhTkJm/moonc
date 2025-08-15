@@ -1,0 +1,63 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "AdUhTkJm/moonc/diag"
+
+import(
+  "moonbitlang/core/string"
+)
+
+// Values
+fn add_file(String, String) -> Unit
+
+fn errcnt() -> Int
+
+fn error(Loc, Loc, String) -> Unit
+
+fn report() -> Bool
+
+fn warning(Loc, Loc, Warning) -> Unit
+
+// Errors
+
+// Types and methods
+pub struct Diag {
+  from : Loc
+  to : Loc
+  msg : String
+}
+
+pub struct DiagEnv {
+  content : Map[String, FileInfo]
+  errors : Array[Diag]
+  warnings : Array[Diag]
+}
+
+pub struct FileInfo {
+  lines : Array[@string.StringView]
+  accum : Array[Int]
+}
+fn FileInfo::find(Self, Int) -> PosResult
+
+pub(all) struct Loc {
+  filename : String
+  charpos : Int
+  unknown : Bool
+}
+fn Loc::advance(Self, Int) -> Self
+fn Loc::new(String, Int) -> Self
+fn Loc::unknown() -> Self
+impl Show for Loc
+
+pub struct PosResult {
+  line : Int
+  col : Int
+}
+
+pub(all) enum Warning {
+  WPubTest
+  WUnknownAttribute(String)
+}
+
+// Type aliases
+
+// Traits
+
