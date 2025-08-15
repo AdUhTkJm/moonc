@@ -4,24 +4,25 @@
 /// For bigint with arbitrary precision, we use `len = -1`.
 /// 
 pub(all) struct IntTy {
-  len: Int
-  signed: Bool
+  len : Int
+  signed : Bool
 } derive(Eq)
 
+///|
 pub(all) enum TokenType {
   // Literals
-  Ident(String)         // [a-z_][\w_\d]*
-  Typename(String)      // [A-Z][\w_\d]*
-  Int(BigInt,IntTy)     // [\d]+
-  Double(Double,String) // Double literal, along with the original string
-  Float(Float)          // Float literal
-  Str(String)           // "[^"]*"
-  RawStr(String)        // #|.*
-  Char(Char)            // '?'
-  Packname(String)      // @[\w\d_]+
-  Attribute(String)     // #[\w\d_]+
-  Byte(Byte)            // b'?'
-  ByteStr(Bytes)        // b"str"
+  Ident(String) // [a-z_][\w_\d]*
+  Typename(String) // [A-Z][\w_\d]*
+  Int(BigInt, IntTy) // [\d]+
+  Double(Double, String) // Double literal, along with the original string
+  Float(Float) // Float literal
+  Str(String) // "[^"]*"
+  RawStr(String) // #|.*
+  Char(Char) // '?'
+  Packname(String) // @[\w\d_]+
+  Attribute(String) // #[\w\d_]+
+  Byte(Byte) // b'?'
+  ByteStr(Bytes) // b"str"
 
   // Keywords
   Let
@@ -64,54 +65,54 @@ pub(all) enum TokenType {
   Package
 
   // Operators
-  LBrace            // {
-  RBrace            // }
-  Semicolon         // ;
-  LBracket          // [
-  RBracket          // ]
-  LPar              // (
-  RPar              // )
-  Plus              // +
-  Minus             // -
-  Star              // *
-  Slash             // /
-  Percent           // %
-  PlusEq            // +=
-  MinusEq           // -=
-  StarEq            // *=
-  SlashEq           // /=
-  PercentEq         // %=
-  Ques              // ?
-  Bang              // !
-  Comma             // ,
-  Colon             // :
-  ColonColon        // ::
-  Assign            // =
-  Eq                // ==
-  Lt                // <
-  Le                // <=
-  Gt                // >
-  Ge                // >=
-  Ne                // !=
-  Arrow             // ->
-  Arrrow            // =>
-  Dot               // .
-  IncRange          // ..=
-  ExcRange          // ..<
-  Bitand            // &
-  Bitor             // |
-  Xor               // ^
-  Logand            // &&
-  Logor             // ||
-  AndEq             // &=
-  OrEq              // |=
-  XorEq             // ^=
-  Expand            // ..
-  Pipe              // |>
-  Hash              // #
-  Tilde             // ~
-  Lsh               // <<
-  Rsh               // >>
+  LBrace // {
+  RBrace // }
+  Semicolon // ;
+  LBracket // [
+  RBracket // ]
+  LPar // (
+  RPar // )
+  Plus // +
+  Minus // -
+  Star // *
+  Slash // /
+  Percent // %
+  PlusEq // +=
+  MinusEq // -=
+  StarEq // *=
+  SlashEq // /=
+  PercentEq // %=
+  Ques // ?
+  Bang // !
+  Comma // ,
+  Colon // :
+  ColonColon // ::
+  Assign // =
+  Eq // ==
+  Lt // <
+  Le // <=
+  Gt // >
+  Ge // >=
+  Ne // !=
+  Arrow // ->
+  Arrrow // =>
+  Dot // .
+  IncRange // ..=
+  ExcRange // ..<
+  Bitand // &
+  Bitor // |
+  Xor // ^
+  Logand // &&
+  Logor // ||
+  AndEq // &=
+  OrEq // |=
+  XorEq // ^=
+  Expand // ..
+  Pipe // |>
+  Hash // #
+  Tilde // ~
+  Lsh // <<
+  Rsh // >>
 
   // Special
   EOF
@@ -119,8 +120,9 @@ pub(all) enum TokenType {
   Newline
 } derive(Eq)
 
+///|
 pub impl Show for TokenType with to_string(self) -> String {
-  match (self) {
+  match self {
     EOF => "<EOF>"
     Colon => "':'"
     ColonColon => "'::'"
@@ -225,23 +227,27 @@ pub impl Show for TokenType with to_string(self) -> String {
   }
 }
 
+///|
 pub impl Show for TokenType with output(self, writer) -> Unit {
   writer.write_string(self.to_string())
 }
 
+///|
 pub struct Token {
-  ty: TokenType
-  loc: @diag.Loc
-  len: Int
+  ty : TokenType
+  loc : @diag.Loc
+  len : Int
 } derive(Show)
 
-pub fn Token::new(ty: TokenType, loc: @diag.Loc, len: Int) -> Token {
-  return { ty: ty, loc: loc, len: len };
+///|
+pub fn Token::new(ty : TokenType, loc : @diag.Loc, len : Int) -> Token {
+  return { ty, loc, len }
 }
 
-pub fn Token::isa(self: Token, ty: TokenType) -> Bool {
-  if (ty == self.ty) {
-    return true;
+///|
+pub fn Token::isa(self : Token, ty : TokenType) -> Bool {
+  if ty == self.ty {
+    return true
   }
   match (ty, self.ty) {
     (Ident(_), Ident(_)) => true
@@ -257,6 +263,7 @@ pub fn Token::isa(self: Token, ty: TokenType) -> Bool {
   }
 }
 
-pub fn Token::is_any(self: Token, tys: Array[TokenType]) -> Bool {
-  return @utils.any(tys, fn (ty) { self.isa(ty) });
+///|
+pub fn Token::is_any(self : Token, tys : Array[TokenType]) -> Bool {
+  return @utils.any(tys, fn(ty) { self.isa(ty) })
 }

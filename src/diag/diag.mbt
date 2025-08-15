@@ -1,42 +1,47 @@
+///|
 pub struct Diag {
-  from: Loc
-  to: Loc
-  msg: String
+  from : Loc
+  to : Loc
+  msg : String
 }
 
+///|
 pub struct PosResult {
-  line: Int
-  col: Int
+  line : Int
+  col : Int
 }
 
+///|
 pub struct FileInfo {
-  lines: Array[@string.View];
-  accum: Array[Int]
+  lines : Array[@string.View]
+  accum : Array[Int]
 }
 
+///|
 pub struct DiagEnv {
   // Maps filenames to the code in it.
-  content: Map[String, FileInfo]
-  errors: Array[Diag]
-  warnings: Array[Diag]
-};
+  content : Map[String, FileInfo]
+  errors : Array[Diag]
+  warnings : Array[Diag]
+}
 
-let env: DiagEnv = { content: Map::new(), errors: [], warnings: [] };
+///|
+let env : DiagEnv = { content: Map::new(), errors: [], warnings: [] }
 
 ///|
 /// Records a diagnostic error for later reporting. The source location of
 /// the error is provided.
 ///
-pub fn error(from: Loc, to: Loc, msg: String) -> Unit {
-  env.errors.push({ from: from, to: to, msg: msg });
+pub fn error(from : Loc, to : Loc, msg : String) -> Unit {
+  env.errors.push({ from, to, msg })
 }
 
 ///|
 /// Records a diagnostic warning for later reporting. The source location of
 /// the error is provided.
 ///
-pub fn warning(from: Loc, to: Loc, msg: Warning) -> Unit {
-  env.warnings.push({ from: from, to: to, msg: msg.to_string() });
+pub fn warning(from : Loc, to : Loc, msg : Warning) -> Unit {
+  env.warnings.push({ from, to, msg: msg.to_string() })
 }
 
 ///|
@@ -47,21 +52,18 @@ pub fn warning(from: Loc, to: Loc, msg: Warning) -> Unit {
 /// character offset arrays to support fast location lookups during error
 /// reporting.
 ///
-pub fn add_file(filename: String, code: String) -> Unit {
-  let lines = code.split("\n");
-  let len = lines.map(fn (x) { x.length() });
-  let mut count = -1;
+pub fn add_file(filename : String, code : String) -> Unit {
+  let lines = code.split("\n")
+  let len = lines.map(fn(x) { x.length() })
+  let mut count = -1
   let accum = fn(x) {
-    let w = count;
+    let w = count
     // Account for the '\n' removed above.
-    count += x + 1;
-    return w;
-  };
-  let total = len.map(accum);
-  env.content[filename] = {
-    lines: lines.collect(),
-    accum: total.collect()
-  };
+    count += x + 1
+    return w
+  }
+  let total = len.map(accum)
+  env.content[filename] = { lines: lines.collect(), accum: total.collect() }
 }
 
 ///|
@@ -76,56 +78,53 @@ pub fn add_file(filename: String, code: String) -> Unit {
 /// Returns `true` if no errors were recorded, `false` otherwise.
 ///
 pub fn report() -> Bool {
-  if (env.errors.is_empty()) {
-    return true;
+  if env.errors.is_empty() {
+    return true
   }
-  
   for diag in env.errors {
     println("\{diag.from}: error: \{diag.msg}")
-    if (diag.from.unknown || diag.to.unknown) {
-      continue;
+    if diag.from.unknown || diag.to.unknown {
+      continue
     }
-    
-    let file = env.content.get(diag.from.filename).unwrap();
-    let frominfo = file.find(diag.from.charpos);
-    let toinfo = file.find(diag.to.charpos);
-    if (frominfo.line > toinfo.line) {
-      println("  <EOF>");
-      println("  ^^^^^");
+    let file = env.content.get(diag.from.filename).unwrap()
+    let frominfo = file.find(diag.from.charpos)
+    let toinfo = file.find(diag.to.charpos)
+    if frominfo.line > toinfo.line {
+      println("  <EOF>")
+      println("  ^^^^^")
     }
-    let line = file.lines[frominfo.line - 1];
-    let col = frominfo.col;
-    let space = String::make(col - 1, ' ');
-    let sign = if (frominfo.line != toinfo.line) {
+    let line = file.lines[frominfo.line - 1]
+    let col = frominfo.col
+    let space = String::make(col - 1, ' ')
+    let sign = if frominfo.line != toinfo.line {
       // Only show the line on `from`.
-      line.length() + 1 - col;
+      line.length() + 1 - col
     } else {
-      @math.maximum(toinfo.col - col, 1);
+      @math.maximum(toinfo.col - col, 1)
     }
-    println("  \{line}");
-    println("  \{space}\{String::make(sign, '^')}");
+    println("  \{line}")
+    println("  \{space}\{String::make(sign, '^')}")
   }
-  return false;
+  return false
 }
 
 ///| Reports the total amount of errors.
 pub fn errcnt() -> Int {
-  return env.errors.length();
+  return env.errors.length()
 }
-
 
 ///|
 /// Converts a character position to line and column numbers within a file.
 ///
-pub fn FileInfo::find(self: FileInfo, charpos: Int) -> PosResult {
-  let result = self.accum.binary_search(charpos);
+pub fn FileInfo::find(self : FileInfo, charpos : Int) -> PosResult {
+  let result = self.accum.binary_search(charpos)
   let x = match result {
     Err(x) => x
     Ok(x) => x
-  };
-  if (x - 1 >= self.accum.length()) {
-    // Probably an EOF or similar.
-    return { line: self.accum.length(), col: 1 };
   }
-  return { line: x, col: charpos - self.accum[x - 1] };
+  if x - 1 >= self.accum.length() {
+    // Probably an EOF or similar.
+    return { line: self.accum.length(), col: 1 }
+  }
+  return { line: x, col: charpos - self.accum[x - 1] }
 }
