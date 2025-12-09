@@ -538,7 +538,7 @@ fn dep_str(ast: AST, depth: Int) -> String {
     }
     Block(arr) => {
       let builder = StringBuilder::new();
-      let indent = String::make(@math.maximum(2 * (depth - 1), 0), ' ');
+      let indent = String::make(@cmp.maximum(2 * (depth - 1), 0), ' ');
       builder.write_string("{\n");
       for x in arr {
         builder.write_string("  \{indent}\{dep_str(x, depth + 1)};\n");
@@ -607,7 +607,7 @@ fn dep_str(ast: AST, depth: Int) -> String {
     }
     StructDecl(detail) => {
       let { name, entries, tyvars, deriving, vis, ext } = detail;
-      let indent = String::make(@math.maximum(2 * depth - 2, 0), ' ');
+      let indent = String::make(@cmp.maximum(2 * depth - 2, 0), ' ');
       let fields = entries.values().map(StructEntry::to_string).join("\n  \{indent}");
       let visible = if (vis == Priv) { "" } else { "\{vis} " };
       let deriving = deriving.map(Name::to_string).join(", ");
@@ -644,13 +644,13 @@ fn dep_str(ast: AST, depth: Int) -> String {
         let tyvars = if (tyvars.is_empty()) { "" } else { let s = tyvars.map(Typevar::to_string).join(", "); "[\{s}]" };
         strs.push("fn\{tyvars} \{name}\{params} -> \{ret}")
       }
-      let indent = String::make(@math.maximum(2 * depth - 2, 0), ' ');
+      let indent = String::make(@cmp.maximum(2 * depth - 2, 0), ' ');
       let body = strs.join("  \{indent}\n");
       "\{visible}trait\{tyvars}\{extends} \{name} {\n  \{indent}\{body}\n\{indent}}"
     }
     EnumDecl(detail) => {
       let { name, entries, tyvars, deriving, vis, error: _, ext } = detail;
-      let indent = String::make(@math.maximum(2 * depth - 2, 0), ' ');
+      let indent = String::make(@cmp.maximum(2 * depth - 2, 0), ' ');
       let fields = entries.iter().map(fn (t) {
         let (x, y) = t;
         let s = y.tys.map(Type::to_string).join(", ");
@@ -757,7 +757,7 @@ fn dep_str(ast: AST, depth: Int) -> String {
     ExcRange(begin, end) => "\{dep_str(begin, depth)}..<\{dep_str(end, depth)}"
     ArrAccess(begin, end) => "\{dep_str(begin, depth)}[\{dep_str(end, depth)}]"
     Match(matcher, arr) => {
-      let indent = String::make(@math.maximum(2 * (depth - 1), 0), ' ');
+      let indent = String::make(@cmp.maximum(2 * (depth - 1), 0), ' ');
       let s = arr.map(fn (t) {
         let (pat, body) = t;
         "  \{indent}\{pat} => \{dep_str(body, depth + 1)}"

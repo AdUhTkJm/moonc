@@ -83,7 +83,7 @@ pub fn parse_double(digits: Array[Char], from: @diag.Loc) -> Double {
 pub fn parse_float(digits: Array[Char], from: @diag.Loc) -> Float {
   let str = String::from_array(digits);
   match (try? @strconv.parse_double(str)) {
-    Ok(x) => x.to_float();
+    Ok(x) => Float::from_double(x)
     Err(_) => {
       @diag.error(from, from.advance(digits.length()), "invalid float: \{str}");
       0

@@ -1438,7 +1438,7 @@ pub fn Parser::stmt(self: Parser) -> AST {
         self.expects(Assign);
         let init = self.exprs();
         self.semicolon();
-        return AST::new(TupleDecl(names, init, ty.or(Unknown)), from, self.loc());
+        return AST::new(TupleDecl(names, init, ty.unwrap_or(Unknown)), from, self.loc());
       }
 
       // Struct declaration.
@@ -1452,7 +1452,7 @@ pub fn Parser::stmt(self: Parser) -> AST {
         self.expects(Assign);
         let init = self.exprs();
         self.semicolon();
-        return AST::new(StructLet(pattern, init, ty.or(Unknown)), from, self.loc());
+        return AST::new(StructLet(pattern, init, ty.unwrap_or(Unknown)), from, self.loc());
       }
 
       // Enum declaration.
@@ -1466,7 +1466,7 @@ pub fn Parser::stmt(self: Parser) -> AST {
         self.expects(Assign);
         let init = self.exprs();
         self.semicolon();
-        return AST::new(EnumLet(pattern, init, ty.or(Unknown)), from, self.loc());
+        return AST::new(EnumLet(pattern, init, ty.unwrap_or(Unknown)), from, self.loc());
       }
 
       let mutable = self.checks(Mut);
@@ -1478,7 +1478,7 @@ pub fn Parser::stmt(self: Parser) -> AST {
       self.expects(Assign);
       let init = self.exprs();
       self.semicolon();
-      return AST::new(VarDecl({ name, mutable, init, ty: ty.or(Unknown) }), from, self.loc());
+      return AST::new(VarDecl({ name, mutable, init, ty: ty.unwrap_or(Unknown) }), from, self.loc());
     }
     Return => {
       if (self.peek().is_any([Newline, Semicolon, RBrace])) {
@@ -1807,7 +1807,7 @@ pub fn Parser::globaldecl(self: Parser, vis: Visible, ext: String?) -> AST {
   let detail = GlobalDetail :: {
     vis, ext, init,
     name: unqualified(name),
-    ty: ty.or(Unknown)
+    ty: ty.unwrap_or(Unknown)
   };
   let ast = AST::new(GlobalDecl(detail), from, self.loc());
   ast.attr = self.attr;
@@ -1829,7 +1829,7 @@ pub fn Parser::constdecl(self: Parser, vis: Visible, ext: String?) -> AST {
   let detail = GlobalDetail :: {
     name: unqualified(name),
     init, ext, vis,
-    ty: ty.or(Unknown)
+    ty: ty.unwrap_or(Unknown)
   };
   let ast = AST::new(GlobalDecl(detail), from, self.loc());
   ast.attr = self.attr;
