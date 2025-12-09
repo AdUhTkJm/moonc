@@ -1,3 +1,4 @@
+///|
 pub(all) enum Type {
   Named(Name, Array[Type])
   Struct(Name, Array[Type])
@@ -24,8 +25,9 @@ pub(all) enum Type {
   Error
 }
 
+///|
 pub impl Show for Type with to_string(self) -> String {
-  match (self) {
+  match self {
     Int => "Int"
     Double => "Double"
     Float => "Float"
@@ -35,7 +37,8 @@ pub impl Show for Type with to_string(self) -> String {
     String => "String"
     Error => "Error"
     Long => "Long"
-    Named(x, []) | Struct(x, []) | Enum(x, []) | Abstract(x, []) => x.to_string()
+    Named(x, []) | Struct(x, []) | Enum(x, []) | Abstract(x, []) =>
+      x.to_string()
     Named(x, arr) | Struct(x, arr) | Enum(x, arr) | Abstract(x, arr) => {
       let s = arr.map(Type::to_string).join(", ")
       "\{x}[\{s}]"
@@ -59,11 +62,13 @@ pub impl Show for Type with to_string(self) -> String {
   }
 }
 
+///|
 pub impl Show for Type with output(self, writer) -> Unit {
-  writer.write_string(self.to_string());
+  writer.write_string(self.to_string())
 }
 
-pub fn Type::verbose(self: Type) -> String {
+///|
+pub fn Type::verbose(self : Type) -> String {
   match self {
     Struct(_) => "struct \{self.to_string()}"
     Enum(_) => "enum \{self.to_string()}"
@@ -75,42 +80,53 @@ pub fn Type::verbose(self: Type) -> String {
   }
 }
 
-pub fn Type::map(self: Type, f: (Type) -> Type) -> Type {
-  let mapper = (x: Type) => { x.map(f) }
-  f(match self {
-    Option(x) => Option(x.map(f))
-    Tuple(arr) => Tuple(arr.map(mapper))
-    Function(args, ret) => Function(args.map(mapper), ret.map(f))
-    FixedArray(x) => FixedArray(x.map(f))
-    Enum(name, arr) => Enum(name, arr.map(mapper))
-    Struct(name, arr) => Struct(name, arr.map(mapper))
-    Named(name, arr) => Named(name, arr.map(mapper))
-    Abstract(name, arr) => Abstract(name, arr.map(mapper))
-    Weak(x) => Weak({ val: x.val.map(f) })
-    HasError(x, y) => HasError(x.map(f), y.map(f))
-    MayError(x) => MayError(x.map(f))
-    VirtualBase(x) => VirtualBase(x.map(f))
-    Unknown | Int | Double | Float |
-    Char | Bool | Typevar(_) | Unit |
-    String | Error | Long => self
-  })
+///|
+pub fn Type::map(self : Type, f : (Type) -> Type) -> Type {
+  let mapper = (x : Type) => x.map(f)
+  f(
+    match self {
+      Option(x) => Option(x.map(f))
+      Tuple(arr) => Tuple(arr.map(mapper))
+      Function(args, ret) => Function(args.map(mapper), ret.map(f))
+      FixedArray(x) => FixedArray(x.map(f))
+      Enum(name, arr) => Enum(name, arr.map(mapper))
+      Struct(name, arr) => Struct(name, arr.map(mapper))
+      Named(name, arr) => Named(name, arr.map(mapper))
+      Abstract(name, arr) => Abstract(name, arr.map(mapper))
+      Weak(x) => Weak({ val: x.val.map(f) })
+      HasError(x, y) => HasError(x.map(f), y.map(f))
+      MayError(x) => MayError(x.map(f))
+      VirtualBase(x) => VirtualBase(x.map(f))
+      Unknown
+      | Int
+      | Double
+      | Float
+      | Char
+      | Bool
+      | Typevar(_)
+      | Unit
+      | String
+      | Error
+      | Long => self
+    },
+  )
 }
 
 ///|
 /// Removes all `weak` types, replacing them with their underlying type.
 /// 
-pub fn Type::deweak(self: Type) -> Type {
-  self.map((x) => match x {
-    Weak(x) => x.val.deweak();
+pub fn Type::deweak(self : Type) -> Type {
+  self.map(x => match x {
+    Weak(x) => x.val.deweak()
     c => c
-  });
+  })
 }
 
 ///|
 /// Weaken all `Unknown` types to `Weak(Unknown)` for type inference.
 /// 
-pub fn Type::weaken(self: Type) -> Type {
-  self.map((x) => match x {
+pub fn Type::weaken(self : Type) -> Type {
+  self.map(x => match x {
     Unknown => Type::weak()
     c => c
   })
@@ -126,10 +142,11 @@ pub fn Type::weak() -> Type {
 ///|
 /// Gets the full name (package, namespace and name) of this type.
 /// 
-pub fn Type::name(self: Type) -> Option[Name] {
+pub fn Type::name(self : Type) -> Name? {
   fn builtin(x) {
     Some(Name::unqualified(Some("builtin"), x))
   }
+
   match self {
     Weak(a) => a.val.name()
     Long => builtin("Long")
@@ -160,30 +177,30 @@ pub fn Type::name(self: Type) -> Option[Name] {
 ///|
 /// Resolves the name `Self`.
 /// 
-pub fn Type::resolve_self(self: Type, ns: String?) -> Type {
-  if (ns is None) {
-    return self;
+pub fn Type::resolve_self(self : Type, ns : String?) -> Type {
+  if ns is None {
+    return self
   }
-  guard ns is Some(ns);
-  self.map((ty) => match ty {
+  guard ns is Some(ns)
+  self.map(ty => match ty {
     Named({ name: "Self", pack, ns: None }, args) =>
       Named({ name: ns, pack, ns: None }, args)
     c => c
-  });
+  })
 }
 
 ///|
 /// Given a list of type variables, replace all named types in the list with a `Typevar`.
 /// 
-pub fn Type::variate(self: Type, tyvars: Array[Typevar]) -> Type {
-  self.map((ty) => match ty {
+pub fn Type::variate(self : Type, tyvars : Array[Typevar]) -> Type {
+  self.map(ty => match ty {
     Named({ name: x, pack: None, ns: None }, []) => {
-      let ind = tyvars.map((x) => x.name).search(x);
-      if (ind is Some(w)) {
-        return Typevar(tyvars[w]);
+      let ind = tyvars.map(x => x.name).search(x)
+      if ind is Some(w) {
+        return Typevar(tyvars[w])
       }
       ty
     }
     c => c
-  });
+  })
 }

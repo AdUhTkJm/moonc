@@ -5,6 +5,7 @@ pub(all) enum Warning {
   WUnknownAttribute(String)
 }
 
+///|
 impl Show for Warning with to_string(self) -> String {
   match self {
     WPubTest => "access modifiers have no effect on 'test' block"
@@ -12,6 +13,7 @@ impl Show for Warning with to_string(self) -> String {
   }
 }
 
+///|
 impl Show for Warning with output(self, writer) -> Unit {
   writer.write_string(self.to_string())
 }
