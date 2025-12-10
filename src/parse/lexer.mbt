@@ -65,9 +65,8 @@ fn Lexer::retrace(self : Lexer) -> Unit {
 ///|
 pub fn parse_int(digits : Array[Char], base : Int, from : @diag.Loc) -> Int {
   let str = String::from_array(digits)
-  match (try? @strconv.parse_int(str, base~)) {
-    Ok(x) => x
-    Err(_) => {
+  try @strconv.parse_int(str, base~) catch {
+    _ => {
       @diag.error(
         from,
         from.advance(digits.length()),
@@ -75,30 +74,34 @@ pub fn parse_int(digits : Array[Char], base : Int, from : @diag.Loc) -> Int {
       )
       0
     }
+  } noraise {
+    x => x
   }
 }
 
 ///|
 pub fn parse_double(digits : Array[Char], from : @diag.Loc) -> Double {
   let str = String::from_array(digits)
-  match (try? @strconv.parse_double(str)) {
-    Ok(x) => x
-    Err(_) => {
+  try @strconv.parse_double(str) catch {
+    _ => {
       @diag.error(from, from.advance(digits.length()), "invalid double: \{str}")
       0
     }
+  } noraise {
+    x => x
   }
 }
 
 ///|
 pub fn parse_float(digits : Array[Char], from : @diag.Loc) -> Float {
   let str = String::from_array(digits)
-  match (try? @strconv.parse_double(str)) {
-    Ok(x) => Float::from_double(x)
-    Err(_) => {
+  try @strconv.parse_double(str) catch {
+    _ => {
       @diag.error(from, from.advance(digits.length()), "invalid float: \{str}")
       0
     }
+  } noraise {
+    x => Float::from_double(x)
   }
 }
 
